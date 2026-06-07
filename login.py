@@ -173,7 +173,7 @@ def login(username, password):
 def start_login():
     print("Hello fellow user! Please enter your username and password.")
     while True:
-        test_username = input("Podaj login: ")
-        test_password = input("Podaj hasło: ")
+        test_username = input("Login: ")
+        test_password = input("Password: ")
         if login(test_username, test_password):
            break
