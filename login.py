@@ -2,7 +2,6 @@ import os
 import pyodbc
 import bcrypt
 from flask.cli import load_dotenv
-from requests import get
 
 
 load_dotenv()
@@ -103,7 +102,6 @@ def lock_account(cursor, username, conn):
 def login(username, password):
     conn = None
     cursor = None
-    breakLogging = False
 
     try:
         conn = pyodbc.connect(connection_string)
@@ -135,8 +133,6 @@ def login(username, password):
             print("Failed: User has inactive status.")
             return False
 
-        if breakLogging:
-            return
 
         if verify_password(password, password_hash):
             save_login_attempt(cursor, username, 1)
@@ -167,8 +163,8 @@ def login(username, password):
 
 def start_login():
     print("Hello fellow user! Please enter your username and password.")
+    test_username = input("Login: ")
     while True:
-        test_username = input("Login: ")
         test_password = input("Password: ")
         if login(test_username, test_password):
            break
