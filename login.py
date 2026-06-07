@@ -2,6 +2,7 @@ import os
 import pyodbc
 import bcrypt
 from flask.cli import load_dotenv
+from requests import get
 
 
 load_dotenv()
@@ -26,13 +27,9 @@ def verify_password(plain_password, password_hash):
     return bcrypt.checkpw(plain_password_bytes, password_hash_bytes)
 
 def save_login_attempt(cursor, username, is_successful):
+    from requests import get
 
-    import socket
-    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    s.connect(("8.8.8.8", 80))
-    print(s.getsockname()[0])
-    myip = s.getsockname()[0]
-    s.close()
+    myip = str(get('https://api.ipify.org').content.decode('utf8'))
 
     cursor.execute(
         """
@@ -78,7 +75,7 @@ def max_count_recent_failed_attempts(cursor, username, conn):
         AND AttemptTime >= DATEADD(MINUTE, -?, SYSDATETIME())""", username, 2
     )
     attempts = cursor.fetchone()[0]
-    print(attempts)
+    print(f"Login attempts: {attempts}")
     if attempts >= 3:
         lock_account(cursor, username, conn)
         return True
@@ -137,8 +134,6 @@ def login(username, password):
 
             print("Failed: User has inactive status.")
             return False
-
-        print('4')
 
         if breakLogging:
             return
